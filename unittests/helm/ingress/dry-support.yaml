@@ -1,0 +1,100 @@
+chart:
+  appVersion: 1.27.3
+release:
+  name: gitea-unittests
+  namespace: testing
+suite: Test ingress
+templates:
+  - templates/ingress.yaml
+tests:
+  - it: Render ingress ingressClassName with paramater injection
+    set:
+      ingress.enabled: true
+      service.http.enabled: true
+      global.ingress.class: "my-ingress-class"
+      ingress.ingressClassName: "{{ .Values.global.ingress.class }}"
+    asserts:
+      - hasDocuments:
+          count: 1
+      - containsDocument:
+          kind: Ingress
+          apiVersion: networking.k8s.io/v1
+          name: gitea-unittests
+          namespace: testing
+      - notExists:
+          path: metadata.annotations
+      - isSubset:
+          path: metadata.labels
+          content:
+            app: gitea
+            app.kubernetes.io/instance: gitea-unittests
+            app.kubernetes.io/managed-by: Helm
+            app.kubernetes.io/name: gitea
+            app.kubernetes.io/version: 1.27.3
+            helm.sh/chart: gitea-0.0.0
+            version: 1.27.3
+      - equal:
+          path: spec.ingressClassName
+          value: my-ingress-class
+      - contains:
+          path: spec.rules
+          content:
+            host: git.example.com
+            http:
+              paths:
+                - backend:
+                    service:
+                      name: gitea-unittests-http
+                      port:
+                        number: 3000
+                  path: /
+                  pathType: Prefix
+
+  - it: Render ingress annotations with paramater injection
+    set:
+      global.ingress.class: "my-ingress-class"
+      global.certificate.issuer: "my-issuer"
+      ingress.enabled: true
+      service.http.enabled: true
+      ingress.ingressClassName: "{{ .Values.global.ingress.class }}"
+      ingress.annotations:
+        cert-manager.io/issuer: "{{ .Values.global.certificate.issuer }}"
+    asserts:
+      - hasDocuments:
+          count: 1
+      - containsDocument:
+          kind: Ingress
+          apiVersion: networking.k8s.io/v1
+          name: gitea-unittests
+          namespace: testing
+      - exists:
+          path: metadata.annotations
+      - equal:
+          path: "metadata.annotations['cert-manager.io/issuer']"
+          value: "my-issuer"
+      - isSubset:
+          path: metadata.labels
+          content:
+            app: gitea
+            app.kubernetes.io/instance: gitea-unittests
+            app.kubernetes.io/managed-by: Helm
+            app.kubernetes.io/name: gitea
+            app.kubernetes.io/version: 1.27.3
+            helm.sh/chart: gitea-0.0.0
+            version: 1.27.3
+      - equal:
+          path: spec.ingressClassName
+          value: my-ingress-class
+      - contains:
+          path: spec.rules
+          content:
+            host: git.example.com
+            http:
+              paths:
+                - backend:
+                    service:
+                      name: gitea-unittests-http
+                      port:
+                        number: 3000
+                  path: /
+                  pathType: Prefix
