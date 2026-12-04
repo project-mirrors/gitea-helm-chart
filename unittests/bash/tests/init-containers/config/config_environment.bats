@@ -68,7 +68,13 @@ function execute_test_script() {
   currentEnvsAfter=$(env | sort)
 
   # diff as unified +/- output without context before/after
-  diff --unified=0 <(echo "$currentEnvsBefore") <(echo "$currentEnvsAfter")
+  local diffStatus
+  if diff --unified=0 <(echo "$currentEnvsBefore") <(echo "$currentEnvsAfter"); then
+    :
+  else
+    diffStatus=$?
+    [[ $diffStatus == 1 ]] || return "$diffStatus"
+  fi
 
   exit $exitCode
 }
