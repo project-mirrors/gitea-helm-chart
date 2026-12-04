@@ -205,8 +205,18 @@ jobs:
           sed -i '1,2d' CHANGELOG.md # remove version
           cat CHANGELOG.md
 
+      - name: Detect prerelease
+        id: prerelease
+        run: |
+          if printf '%s\n' "${GITHUB_REF#refs/tags/}" | grep -Eq -- '-[a-zA-Z0-9]+([-.][a-zA-Z0-9]+)*$'; then
+            echo 'prerelease=true' >> "${GITHUB_OUTPUT}"
+          else
+            echo 'prerelease=false' >> "${GITHUB_OUTPUT}"
+          fi
+
       - name: Release
         uses: https://github.com/akkuman/gitea-release-action@v1
         with:
           body_path: CHANGELOG.md
+          prerelease: ${{ steps.prerelease.outputs.prerelease }}
           token: "${{ secrets.RELEASE_TOKEN }}"
