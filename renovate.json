@@ -82,5 +82,6 @@
         "executionMode": "update"
       }
     }
-  ]
+  ],
+  "platformAutomerge": true
 }
