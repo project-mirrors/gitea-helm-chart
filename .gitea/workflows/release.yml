@@ -150,13 +150,6 @@ jobs:
 
           helm repo index gitea/ --url https://dl.gitea.com/charts --merge gitea/index.yaml
 
-      # Logins
-      # - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-      #   with:
-      #     registry: docker.gitea.com
-      #     username: ${{ vars.GT_PACKAGE_REGISTRY_USERNAME }}
-      #     password: ${{ secrets.GT_PACKAGE_REGISTRY_TOKEN }}
-
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: registry-1.docker.io
@@ -164,34 +157,6 @@ jobs:
           password: ${{ secrets.DOCKER_CHARTS_PASSWORD }}
 
       # Uploads
-      # - name: Upload Chart to Gitea (OCI)
-      #   env:
-      #     COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}
-      #     COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_KEY }}
-      #   run: |
-      #     helm push gitea/${PACKAGE_NAME}-${PACKAGE_VERSION}.tgz oci://${GITEA_SERVER_HOSTNAME}/${REPOSITORY_OWNER}
-      #     cosign sign --yes --upload=true --key=env://COSIGN_PRIVATE_KEY ${GITEA_SERVER_HOSTNAME}/${REPOSITORY_OWNER}/${PACKAGE_NAME}:${PACKAGE_VERSION}
-
-      # - name: Upload Chart to Gitea (Helm)
-      #   run: |
-      #     curl \
-      #       --fail \
-      #       --show-error \
-      #       --request POST \
-      #       --user "${{ vars.GT_PACKAGE_REGISTRY_USERNAME }}:${{ secrets.GT_PACKAGE_REGISTRY_TOKEN }}" \
-      #       --upload-file "gitea/${PACKAGE_NAME}-${PACKAGE_VERSION}.tgz" \
-      #         https://${GITEA_SERVER_HOSTNAME}/api/packages/${REPOSITORY_OWNER}/helm/api/charts
-
-      #     if [ -f "gitea/${PACKAGE_NAME}-${PACKAGE_VERSION}.tgz.prov" ]; then
-      #       curl \
-      #         --fail \
-      #         --show-error \
-      #         --request POST \
-      #         --user "${{ vars.GT_PACKAGE_REGISTRY_USERNAME }}:${{ secrets.GT_PACKAGE_REGISTRY_TOKEN }}" \
-      #         --upload-file "gitea/${PACKAGE_NAME}-${PACKAGE_VERSION}.tgz.prov" \
-      #           https://${GITEA_SERVER_HOSTNAME}/api/packages/${REPOSITORY_OWNER}/helm/api/prov
-      #     fi
-
       - name: Upload Chart to docker.io (OCI)
         env:
           COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSPHRASE }}
