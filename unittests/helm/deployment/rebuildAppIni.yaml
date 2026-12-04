@@ -1,0 +1,24 @@
+suite: Test deployment app.ini rebuild
+release:
+  name: gitea-unittests
+  namespace: testing
+templates:
+  - templates/deployment.yaml
+tests:
+  - it: Disable app.ini rebuild by default
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers[1].env
+          content:
+            name: GITEA_REBUILD_APP_INI
+            value: "false"
+
+  - it: Enable app.ini rebuild when configured
+    set:
+      deployment.initAppIni.config.rebuild: true
+    asserts:
+      - contains:
+          path: spec.template.spec.initContainers[1].env
+          content:
+            name: GITEA_REBUILD_APP_INI
+            value: "true"

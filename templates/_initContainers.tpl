@@ -84,6 +84,8 @@
       value: /tmp/existing-envs
     - name: ENV_TO_INI_MOUNT_POINT
       value: /env-to-ini-mounts
+    - name: GITEA_REBUILD_APP_INI
+      value: {{ $config.config.rebuild | quote }}
     {{- if .Values.cloudnativePG.enabled }}
     - name: GITEA__database__PASSWD
       valueFrom:

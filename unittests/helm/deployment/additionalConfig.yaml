@@ -31,7 +31,7 @@ tests:
           path: spec.template.spec.initContainers[1].env
       - lengthEqual:
           path: spec.template.spec.initContainers[1].env
-          count: 6
+          count: 7
       - isSubset:
           path: spec.template.spec.initContainers[1]
           content:
@@ -48,6 +48,8 @@ tests:
                 value: /tmp/existing-envs
               - name: ENV_TO_INI_MOUNT_POINT
                 value: /env-to-ini-mounts
+              - name: GITEA_REBUILD_APP_INI
+                value: "false"
   - it: "Render the Deployment with standard additionalConfigFromEnvs"
     template: templates/deployment.yaml
     set:
@@ -59,7 +61,7 @@ tests:
           path: spec.template.spec.initContainers[1].env
       - lengthEqual:
           path: spec.template.spec.initContainers[1].env
-          count: 8
+          count: 9
       - isSubset:
           path: spec.template.spec.initContainers[1]
           content:
@@ -76,6 +78,8 @@ tests:
                 value: /tmp/existing-envs
               - name: ENV_TO_INI_MOUNT_POINT
                 value: /env-to-ini-mounts
+              - name: GITEA_REBUILD_APP_INI
+                value: "false"
               - name: GITEA_database_HOST
                 value: my-db:123
               - name: GITEA_database_USER
@@ -93,7 +97,7 @@ tests:
           path: spec.template.spec.initContainers[1].env
       - lengthEqual:
           path: spec.template.spec.initContainers[1].env
-          count: 8
+          count: 9
       - isSubset:
           path: spec.template.spec.initContainers[1]
           content:
@@ -110,6 +114,8 @@ tests:
                 value: /tmp/existing-envs
               - name: ENV_TO_INI_MOUNT_POINT
                 value: /env-to-ini-mounts
+              - name: GITEA_REBUILD_APP_INI
+                value: "false"
               - name: GITEA_database_HOST
                 value: my-db-host:321
               - name: GITEA_database_USER
@@ -131,7 +137,7 @@ tests:
           path: spec.template.spec.initContainers[1].env
       - lengthEqual:
           path: spec.template.spec.initContainers[1].env
-          count: 7
+          count: 8
       - isSubset:
           path: spec.template.spec.initContainers[1]
           content:
@@ -148,6 +154,8 @@ tests:
                 value: /tmp/existing-envs
               - name: ENV_TO_INI_MOUNT_POINT
                 value: /env-to-ini-mounts
+              - name: GITEA_REBUILD_APP_INI
+                value: "false"
               - name: GITEA_database_HOST
                 valueFrom:
                   secretKeyRef:

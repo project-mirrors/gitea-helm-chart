@@ -220,6 +220,10 @@ deployment:
     #   readOnly: true
 
   initAppIni:
+    ## @param deployment.initAppIni.config.rebuild Rebuild app.ini on startup, preserving Gitea secret keys but removing unmanaged settings.
+    config:
+      rebuild: false
+
     ## @param deployment.initAppIni.env Additional environment variables to pass to the init container.
     env: []
     # - name: VARIABLE
