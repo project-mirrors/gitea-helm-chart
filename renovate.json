@@ -1,21 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "local>gitea/renovate-config",
-    ":automergeMinor",
-    "schedule:automergeDaily",
-    "schedule:weekends"
-  ],
-  "labels": [
-    "kind/dependency"
-  ],
-  "digest": {
-    "automerge": true
-  },
   "automergeStrategy": "squash",
-  "git-submodules": {
-    "enabled": true
-  },
   "customManagers": [
     {
       "description": "Detect helm-unittest yaml schema file",
@@ -42,52 +27,43 @@
       ]
     }
   ],
+  "digest": {
+    "automerge": true
+  },
+  "extends": [
+    "local>gitea/renovate-config",
+    ":automergeMinor",
+    "schedule:automergeDaily",
+    "schedule:weekends"
+  ],
+  "git-submodules": {
+    "enabled": true
+  },
+  "labels": [
+    "kind/dependency"
+  ],
   "lockFileMaintenance": {
     "enabled": true,
     "automerge": true,
-    "commitMessageAction": "update",
-    "commitMessageTopic": "lockfiles",
     "schedule": [
       "at any time"
     ]
   },
   "packageRules": [
     {
-      "groupName": "subcharts (minor & patch)",
+      "automerge": true,
+      "enabled": true,
       "matchManagers": [
-        "helmv3"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest"
-      ]
-    },
-    {
-      "groupName": "bats testing framework",
-      "matchManagers": [
-        "git-submodules"
-      ],
-      "matchUpdateTypes": [
-        "minor",
-        "patch",
-        "digest"
-      ]
-    },
-    {
-      "groupName": "workflow dependencies (minor & patch)",
-      "matchManagers": [
+        "custom.regex",
         "github-actions",
+        "git-submodules",
+        "helmv3",
         "npm",
-        "custom.regex"
       ],
       "matchUpdateTypes": [
         "minor",
         "patch",
         "digest"
-      ],
-      "matchFileNames": [
-        "!Chart.yaml"
       ]
     },
     {
@@ -105,15 +81,6 @@
         ],
         "executionMode": "update"
       }
-    },
-    {
-      "description": "Bump Gitea as fast as possible - not only on weekends",
-      "matchDepNames": [
-        "go-gitea/gitea"
-      ],
-      "schedule": [
-        "at any time"
-      ]
     }
   ]
 }
