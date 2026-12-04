@@ -107,13 +107,6 @@
       }
     },
     {
-      "description": "Override changelog url for Helm image, to have release notes in our PRs",
-      "matchDepNames": [
-        "alpine/helm"
-      ],
-      "changelogUrl": "https://github.com/helm/helm"
-    },
-    {
       "description": "Bump Gitea as fast as possible - not only on weekends",
       "matchDepNames": [
         "go-gitea/gitea"
