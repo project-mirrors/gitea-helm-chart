@@ -33,6 +33,7 @@
   "extends": [
     "local>gitea/renovate-config",
     ":automergeMinor",
+    ":dependencyDashboard",
     "schedule:automergeDaily",
     "schedule:weekends"
   ],
