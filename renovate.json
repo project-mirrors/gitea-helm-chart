@@ -3,39 +3,33 @@
   "automergeStrategy": "squash",
   "customManagers": [
     {
-      "description": "Detect helm-unittest yaml schema file",
       "customType": "regex",
-      "managerFilePatterns": [
-        "/.vscode/settings\\.json$/"
+      "datasourceTemplate": "github-releases",
+      "fileMatch": [
+        ".vscode/settings\\.json$"
       ],
       "matchStrings": [
         "https:\\/\\/raw\\.githubusercontent\\.com\\/(?<depName>[^\\s]+?)\\/(?<currentValue>v[0-9.]+?)\\/schema\\/helm-testsuite\\.json"
-      ],
-      "datasourceTemplate": "github-releases"
+      ]
     },
     {
-      "description": "Automatically detect new Gitea releases",
       "customType": "regex",
-      "datasourceTemplate": "github-releases",
-      "depNameTemplate": "go-gitea/gitea",
-      "extractVersionTemplate": "^v(?<version>.*)$",
-      "managerFilePatterns": [
-        "/(^|/)Chart\\.ya?ml$/"
+      "fileMatch": [
+        "^Chart\\.yaml$"
       ],
       "matchStrings": [
-        "(?:^|\\n)appVersion:\\s+[\"']?(?<currentValue>[^\\s\"']+)"
-      ]
+        "appVersion: \"?(?<currentValue>[^\"\\s]+)\"?\\s*"
+      ],
+      "datasourceTemplate": "docker",
+      "depNameTemplate": "gitea",
+      "lookupNameTemplate": "docker.gitea.com",
+      "versioningTemplate": "semver"
     }
   ],
-  "digest": {
-    "automerge": true
-  },
   "extends": [
     "local>gitea/renovate-config",
-    ":automergeMinor",
     ":dependencyDashboard",
-    "schedule:automergeDaily",
-    "schedule:weekends"
+    ":semanticCommitTypeAll(chore)"
   ],
   "git-submodules": {
     "enabled": true
@@ -53,13 +47,16 @@
   "packageRules": [
     {
       "automerge": true,
+      "description": [
+        "Additional packageRule, because matchCategories and matchManagers are handled as 'and' operator"
+      ],
       "enabled": true,
-      "matchManagers": [
-        "custom.regex",
-        "github-actions",
-        "git-submodules",
-        "helmv3",
-        "npm",
+      "matchCategories": [
+        "ci",
+        "custom",
+        "docker",
+        "helm",
+        "js"
       ],
       "matchUpdateTypes": [
         "minor",
@@ -68,7 +65,21 @@
       ]
     },
     {
-      "description": "Update README.md on changes in values.yaml",
+      "automerge": true,
+      "description": [
+        "Additional packageRule, because matchCategories and matchManagers are handled as 'and' operator"
+      ],
+      "enabled": true,
+      "matchManagers": [
+        "git-submodules",
+      ],
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ]
+    },
+    {
       "matchManagers": [
         "helm-values"
       ],
@@ -84,5 +95,12 @@
       }
     }
   ],
-  "platformAutomerge": true
+  "platformAutomerge": true,
+  "prConcurrentLimit": 0,
+  "prHourlyLimit": 0,
+  "semanticCommits": "enabled",
+  "suppressNotifications": [
+    "prEditedNotification",
+    "prIgnoreNotification"
+  ]
 }
