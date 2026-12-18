@@ -1,0 +1,28 @@
+{{- if eq (include "gitea.backendTrafficPolicies.enabled" .) "true" -}}
+{{- if not .Values.gatewayAPI.envoy.backendTrafficPolicies.requestBuffer.limit }}
+{{- fail "gatewayAPI.envoy.backendTrafficPolicies.requestBuffer.limit is required" }}
+{{- end }}
+---
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  {{- with (include "gitea.backendTrafficPolicies.annotations" .) }}
+  annotations:
+    {{- . | nindent 4 }}
+  {{- end }}
+  labels:
+    {{- include "gitea.backendTrafficPolicies.labels" . | nindent 4 }}
+  name: {{ include "gitea.fullname" . }}
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
+spec:
+  targetRefs:
+    {{- if .Values.gatewayAPI.envoy.backendTrafficPolicies.targetRefs }}
+    {{- toYaml .Values.gatewayAPI.envoy.backendTrafficPolicies.targetRefs | nindent 4 }}
+    {{- else }}
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: {{ include "gitea.fullname" . }}
+    {{- end }}
+  requestBuffer:
+    {{- toYaml .Values.gatewayAPI.envoy.backendTrafficPolicies.requestBuffer | nindent 4 }}
+{{- end }}

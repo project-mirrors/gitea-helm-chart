@@ -8,6 +8,7 @@ are rendered:
 - `TCPRoute` — optional, typically for SSH (port 22)
 - `BackendTLSPolicy` — optional, for encrypted backend traffic
 - `ClientSettingsPolicy` — optional, **NGINX Gateway Fabric only**, to raise the client request body size limit
+- `BackendTrafficPolicy` — optional, **Envoy Gateway only**, for request body buffering and size limits
 
 All resources are disabled by default. Enabling them requires Gateway API CRDs (and an implementation that supports them) to already be installed in the cluster.
 
@@ -21,6 +22,7 @@ The chart does **not** render a `Gateway` resource — provisioning and managing
 | `TCPRoute`             | `gateway.networking.k8s.io/v1`       | GA (v1.4+)             |
 | `BackendTLSPolicy`     | `gateway.networking.k8s.io/v1`       | GA (v1.2+)             |
 | `ClientSettingsPolicy` | `gateway.nginx.org/v1alpha1`         | NGINX Gateway Fabric   |
+| `BackendTrafficPolicy` | `gateway.envoyproxy.io/v1alpha1`     | Envoy Gateway          |
 
 ## Common topology
 
@@ -250,6 +252,34 @@ Notes:
 - The policy must live in the same namespace as its `targetRef`.
 - Gitea also enforces its own upload limits independently (`gitea.config` `[repository.upload]` and
   `[packages]` sections) — raising the proxy limit alone is not always sufficient.
+
+## Limiting request body size (Envoy Gateway)
+
+Envoy Gateway can enforce a request body limit using a
+[`BackendTrafficPolicy`](https://gateway.envoyproxy.io/docs/tasks/traffic/request-buffering/):
+
+```yaml
+gatewayAPI:
+  enabled: true
+  envoy:
+    backendTrafficPolicies:
+      enabled: true
+      requestBuffer:
+        limit: 100Mi
+        mode: BufferAndLimit
+```
+
+The policy targets the chart's HTTPRoute by default. Override `targetRefs` to select another target in
+the policy's namespace. The `requestBuffer.limit` value is required; `requestBuffer` is passed through
+to Envoy Gateway. Requests exceeding the limit receive HTTP 413.
+
+`BufferAndLimit` buffers each entire request before forwarding it, increasing memory use and latency.
+It is incompatible with streaming and WebSocket upgrades, so do not apply it to routes that require them.
+`LimitOnly` permits streaming but does not enforce a general request body size limit. Check that the
+installed Envoy Gateway version supports the configured mode.
+
+The Envoy buffer filter uses a 32-bit unsigned byte limit; the largest representable limit is 4294967295 bytes. Gitea's
+own upload limits also apply independently.
 
 ## Interaction with `ingress` and `route`
 

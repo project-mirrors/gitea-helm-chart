@@ -568,10 +568,21 @@ gatewayAPI:
       #   sectionName: ssh
       rules: []
 
+  ## Envoy Gateway specific resources. Only relevant when the upstream Gateway is backed by Envoy Gateway.
+  envoy:
+    ## @param gatewayAPI.envoy.backendTrafficPolicies.enabled Render an Envoy Gateway BackendTrafficPolicy for request buffering.
+    ## @param gatewayAPI.envoy.backendTrafficPolicies.annotations Annotations applied to the BackendTrafficPolicy.
+    ## @param gatewayAPI.envoy.backendTrafficPolicies.labels Additional labels applied to the BackendTrafficPolicy.
+    ## @param gatewayAPI.envoy.backendTrafficPolicies.targetRefs Target references for the BackendTrafficPolicy. Defaults to the chart's HTTPRoute.
+    ## @param gatewayAPI.envoy.backendTrafficPolicies.requestBuffer Request buffering settings (limit required when enabled). See `docs/gateway-api.md`.
+    backendTrafficPolicies:
+      enabled: false
+      annotations: {}
+      labels: {}
+      targetRefs: []
+      requestBuffer: {}
 
-  ## NGINX Gateway Fabric specific resources. Only relevant when the upstream
-  ## Gateway is backed by NGINX Gateway Fabric (nginx.org). Other implementations
-  ## (Envoy Gateway, Cilium, ...) do not impose a default request body size limit.
+  ## NGINX Gateway Fabric specific resources. Only relevant when the upstream Gateway is backed by NGINX Gateway Fabric.
   nginx:
     ## @param gatewayAPI.nginx.clientSettingsPolicies.enabled Render a ClientSettingsPolicy (NGINX Gateway Fabric) to raise the client request body limit.
     ## @param gatewayAPI.nginx.clientSettingsPolicies.annotations Annotations applied to the ClientSettingsPolicy.

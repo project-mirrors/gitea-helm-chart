@@ -1,0 +1,112 @@
+suite: Test gateway API backendTrafficPolicy
+release:
+  name: gitea-unittests
+  namespace: testing
+templates:
+  - templates/backendTrafficPolicy.yaml
+tests:
+  - it: "Skip rendering when gatewayAPI.enabled is false"
+    set:
+      gatewayAPI:
+        enabled: false
+        envoy:
+          backendTrafficPolicies:
+            enabled: true
+            requestBuffer:
+              limit: 100Mi
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: "Skip rendering when backendTrafficPolicies.enabled is false"
+    set:
+      gatewayAPI:
+        enabled: true
+        envoy:
+          backendTrafficPolicies:
+            enabled: false
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: "Render a BackendTrafficPolicy targeting the HTTPRoute by default"
+    set:
+      gatewayAPI:
+        enabled: true
+        envoy:
+          backendTrafficPolicies:
+            enabled: true
+            annotations:
+              example: annotation
+            labels:
+              example: label
+            requestBuffer:
+              limit: 100Mi
+              mode: BufferAndLimit
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: BackendTrafficPolicy
+      - equal:
+          path: apiVersion
+          value: gateway.envoyproxy.io/v1alpha1
+      - equal:
+          path: metadata.name
+          value: gitea-unittests
+      - equal:
+          path: metadata.namespace
+          value: testing
+      - equal:
+          path: metadata.annotations.example
+          value: annotation
+      - equal:
+          path: metadata.labels.example
+          value: label
+      - equal:
+          path: spec.targetRefs[0].group
+          value: gateway.networking.k8s.io
+      - equal:
+          path: spec.targetRefs[0].kind
+          value: HTTPRoute
+      - equal:
+          path: spec.targetRefs[0].name
+          value: gitea-unittests
+      - equal:
+          path: spec.requestBuffer.limit
+          value: 100Mi
+      - equal:
+          path: spec.requestBuffer.mode
+          value: BufferAndLimit
+
+  - it: "Render custom target references"
+    set:
+      gatewayAPI:
+        enabled: true
+        envoy:
+          backendTrafficPolicies:
+            enabled: true
+            requestBuffer:
+              limit: 100Mi
+            targetRefs:
+              - group: gateway.networking.k8s.io
+                kind: Gateway
+                name: shared-gateway
+    asserts:
+      - equal:
+          path: spec.targetRefs[0].kind
+          value: Gateway
+      - equal:
+          path: spec.targetRefs[0].name
+          value: shared-gateway
+
+  - it: "Fail when the request buffer limit is missing"
+    set:
+      gatewayAPI:
+        enabled: true
+        envoy:
+          backendTrafficPolicies:
+            enabled: true
+    asserts:
+      - failedTemplate:
+          errorMessage: gatewayAPI.envoy.backendTrafficPolicies.requestBuffer.limit is required
