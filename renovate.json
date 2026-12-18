@@ -5,8 +5,8 @@
     {
       "customType": "regex",
       "datasourceTemplate": "github-releases",
-      "fileMatch": [
-        ".vscode/settings\\.json$"
+      "managerFilePatterns": [
+        "/.vscode/settings\\.json$/"
       ],
       "matchStrings": [
         "https:\\/\\/raw\\.githubusercontent\\.com\\/(?<depName>[^\\s]+?)\\/(?<currentValue>v[0-9.]+?)\\/schema\\/helm-testsuite\\.json"
@@ -14,10 +14,10 @@
     },
     {
       "customType": "regex",
-      "fileMatch": [
-        "(^|/)(workflow-templates|\\.(?:github|gitea|forgejo)/(?:workflows|actions))/.+\\.ya?ml$",
-        "(^|/)Makefile$",
-        "(^|/)[\\w-]*\\.sh$"
+      "managerFilePatterns": [
+        "/(^|/)(workflow-templates|\\.(?:github|gitea|forgejo)/(?:workflows|actions))/.+\\.ya?ml$/",
+        "/(^|/)Makefile$/",
+        "/(^|/)[\\w-]*\\.sh$/"
       ],
       "matchStrings": [
          "\"?(?<currentValue>[\\w.]*)\"? # renovate:(?:[[:blank:]]+datasource=['\"]*(?<datasource>[^\\s\"']*)['\"]*|[[:blank:]]+depName=['\"]*(?<depName>[^\\s'\"]*)['\"]*|[[:blank:]]+packageName=['\"]*(?<packageName>[^\\s'\"]*)['\"]*|[[:blank:]]+registryUrl=['\"]*(?<registryUrl>[^\\s'\"]*)['\"]*|[[:blank:]]+updateType=['\"]*(?<updateType>[^\\s'\"]*)['\"]*|[[:blank:]]+versioning=['\"]*(?<versioning>[^\\s'\"]*)['\"]*|[[:blank:]]+extractVersion=['\"]*(?<extractVersion>[^\\s'\"]*)['\"]*)*"
@@ -25,15 +25,15 @@
     },
     {
       "customType": "regex",
-      "fileMatch": [
-        "^Chart\\.yaml$"
+      "managerFilePatterns": [
+        "/^Chart\\.yaml$/"
       ],
       "matchStrings": [
         "appVersion: \"?(?<currentValue>[^\"\\s]+)\"?\\s*"
       ],
       "datasourceTemplate": "docker",
       "depNameTemplate": "gitea",
-      "lookupNameTemplate": "docker.gitea.com",
+      "packageNameTemplate": "docker.gitea.com",
       "versioningTemplate": "semver"
     }
   ],
